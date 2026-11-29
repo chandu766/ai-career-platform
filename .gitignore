@@ -1,0 +1,49 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+htmlcov/
+coverage/
+
+# Node.js
+node_modules/
+dist/
+build/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Uploaded files and temporary files
+/resumes/
+/tmp/
+uploads/
+
+# Database backups
+*.dump
+*.sql
+*.bak
+
+
+# Temporary source archive
+frontend-src.zip

@@ -1,0 +1,15 @@
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import { api } from "../api/client.js";
+
+export default function InterviewPage(){
+ const {appId}=useParams();const [interview,setInterview]=useState(null),[questions,setQuestions]=useState([]),[idx,setIdx]=useState(0),[answer,setAnswer]=useState(""),[eval_,setEval]=useState(null),[busy,setBusy]=useState(false),[err,setErr]=useState("");
+ const start=async()=>{setBusy(true);setErr("");try{const {data}=await api.post("/ai/interview/start",{application_id:Number(appId),num_questions:5});setInterview(data.interview_id);setQuestions(data.questions||[])}catch(e){setErr(e.response?.data?.detail||"Could not start interview")}finally{setBusy(false)}};
+ const submitAnswer=async()=>{if(!answer.trim())return;setBusy(true);setErr("");try{const {data}=await api.post(`/ai/interview/${interview}/answer`,{question_index:idx,answer});setEval(data.evaluation);if(data.done)setIdx(questions.length);else{setIdx(idx+1);setAnswer("")}}catch(e){setErr(e.response?.data?.detail||"Submission failed")}finally{setBusy(false)}};
+ useEffect(()=>{if(appId&&!interview)start()},[appId]);
+ if(err)return <div className="page-wrap"><div className="glass-card dashboard-panel error-note">{String(err)}</div></div>;
+ if(!questions.length)return <div className="page-wrap"><div className="glass-card interview-loading"><div className="kicker">AI interview</div><h1>Preparing your interview.</h1><p className="muted">Generating questions around the role and required skills…</p></div></div>;
+ if(idx>=questions.length)return <div className="page-wrap"><div className="glass-card interview-complete"><div className="kicker">Interview complete</div><h1>Signal captured.</h1><p className="muted">Your responses have been evaluated. The recruiter can now review your interview results.</p><Link to="/candidate" className="primary-btn">Back to dashboard →</Link></div></div>;
+ const q=questions[idx],progress=((idx)/questions.length)*100;
+ return <div className="page-wrap"><div className="interview-shell"><div className="interview-top"><div><div className="kicker">AI interview · application #{appId}</div><h1>Show how you think.</h1></div><span className="muted small">{idx+1} / {questions.length}</span></div><div className="progress-track"><div style={{width:`${progress}%`}}/></div><section className="glass-card interview-card"><div className="question-number">QUESTION {String(idx+1).padStart(2,"0")}</div><h2>{q.question}</h2>{q.skill_target&&<div className="tag">Target · {q.skill_target}</div>}<textarea className="input-dark interview-answer" placeholder="Write a clear, specific answer…" value={answer} onChange={e=>setAnswer(e.target.value)}/>{eval_&&<div className="evaluation-box"><b>Previous response evaluated</b><div className="muted small">Overall: {((eval_.overall||0)*100).toFixed(0)}%</div></div>}<button className="primary-btn" disabled={busy||!answer.trim()} onClick={submitAnswer}>{busy?"Evaluating…":idx+1===questions.length?"Finish interview ↗":"Submit answer →"}</button></section></div></div>;
+}
