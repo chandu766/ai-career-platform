@@ -36,6 +36,8 @@ def create_app() -> FastAPI:
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+    log.info("Configured CORS origins: %r", settings.cors_origins)
+    
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
